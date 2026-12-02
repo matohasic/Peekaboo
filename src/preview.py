@@ -207,15 +207,16 @@ class Preview(QWidget):
 
         area = screen.availableGeometry()
         offset = self.settings["offset"]
-        px = x + offset
-        py = y + offset
-
-        if px + self.width() > area.right():
+        if x + offset + self.width() <= area.right() + 1:
+            px = x + offset
+        else:
             px = x - self.width() - offset
 
-        if py + self.height() > area.bottom():
+        if y - area.top() >= self.height() + offset:
             py = y - self.height() - offset
+        else:
+            py = y + offset
 
-        px = max(area.left(), px)
-        py = max(area.top(), py)
+        px = max(area.left(), min(px, area.right() - self.width() + 1))
+        py = max(area.top(), min(py, area.bottom() - self.height() + 1))
         self.move(int(px), int(py))
