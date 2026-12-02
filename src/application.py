@@ -15,6 +15,7 @@ from config import (
 from detection import DetectionWorker
 from preview import Preview
 from settings import SettingsDialog
+from startup import is_startup_enabled, set_startup_enabled
 from windows import get_cursor_position
 
 
@@ -79,12 +80,35 @@ class Peekaboo(QObject):
         self.tray.show()
 
     def open_settings(self):
-        dialog = SettingsDialog(self.settings)
+        try:
+            run_at_startup = is_startup_enabled()
+        except OSError as error:
+            QMessageBox.warning(
+                None,
+                "Peekaboo Settings",
+                f"Could not read Windows startup settings: {error}"
+            )
+            return
+
+        dialog = SettingsDialog(
+            self.settings, run_at_startup=run_at_startup
+        )
 
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
 
-        self.settings = dialog.selected_settings()
+        selected_settings = dialog.selected_settings()
+        try:
+            set_startup_enabled(selected_settings.pop("run_at_startup"))
+        except OSError as error:
+            QMessageBox.warning(
+                dialog,
+                "Peekaboo Settings",
+                f"Could not update Windows startup settings: {error}"
+            )
+            return
+
+        self.settings = selected_settings
         self.preview.apply_settings(self.settings)
         self.hover_timer.setInterval(self.settings["delay"])
 

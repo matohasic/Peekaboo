@@ -15,6 +15,8 @@ Open **Settings** from the tray menu to adjust the maximum preview dimensions,
 opacity, hover delay, cursor offset, and animated GIF/WebP playback. Settings
 are saved for the next launch in the current user's Windows Registry at
 `HKEY_CURRENT_USER\Software\Peekaboo\Peekaboo`.
+Enable **Launch Peekaboo when I sign in** in Settings to add it to the current
+user's Windows startup apps. Uncheck it to remove the startup entry.
 
 ## Development
 

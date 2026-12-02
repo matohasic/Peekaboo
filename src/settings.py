@@ -4,7 +4,7 @@ from PySide6.QtWidgets import (
 
 
 class SettingsDialog(QDialog):
-    def __init__(self, settings, parent=None):
+    def __init__(self, settings, parent=None, run_at_startup=False):
         super().__init__(parent)
         self.setWindowTitle("Peekaboo Settings")
 
@@ -36,6 +36,9 @@ class SettingsDialog(QDialog):
         self.animate = QCheckBox("Play animated GIF and WebP previews")
         self.animate.setChecked(settings["animate"])
 
+        self.run_at_startup = QCheckBox("Launch Peekaboo when system starts")
+        self.run_at_startup.setChecked(run_at_startup)
+
         form = QFormLayout()
         form.addRow("Maximum width:", self.max_width)
         form.addRow("Maximum height:", self.max_height)
@@ -43,6 +46,7 @@ class SettingsDialog(QDialog):
         form.addRow("Hover delay:", self.delay)
         form.addRow("Cursor offset:", self.offset)
         form.addRow(self.animate)
+        form.addRow(self.run_at_startup)
 
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok |
@@ -63,4 +67,5 @@ class SettingsDialog(QDialog):
             "delay": self.delay.value(),
             "offset": self.offset.value(),
             "animate": self.animate.isChecked(),
+            "run_at_startup": self.run_at_startup.isChecked(),
         }
