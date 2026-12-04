@@ -10,14 +10,17 @@ VALUE_NAME = "Peekaboo"
 
 def _startup_command():
     if getattr(sys, "frozen", False):
-        command = [sys.executable]
+        executable = Path(sys.executable).resolve()
     else:
-        command = [
-            sys.executable,
-            str(Path(__file__).resolve().with_name("application.py"))
-        ]
+        executable = (
+            Path(__file__).resolve().parent.parent / "dist" / "Peekaboo.exe"
+        )
+        if not executable.is_file():
+            raise FileNotFoundError(
+                f"Packaged application not found: {executable}"
+            )
 
-    return subprocess.list2cmdline(command)
+    return subprocess.list2cmdline([str(executable)])
 
 
 def is_startup_enabled():
